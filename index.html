@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>KAOS → BARIŞ 💥💖</title>
+<style>
+body{
+  margin:0;
+  background:#000;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  overflow:hidden;
+  font-family:Arial, sans-serif;
+}
+#ui{
+  position:fixed;
+  top:20px;
+  left:20px;
+  color:white;
+}
+#combo{font-size:20px;}
+#hp{
+  width:200px;
+  height:20px;
+  background:#333;
+  margin-top:6px;
+  border-radius:10px;
+  overflow:hidden;
+}
+#hpInner{
+  height:100%;
+  width:100%;
+  background:red;
+  transition:0.2s;
+}
+#game{
+  position:relative;
+  width:300px;
+  height:400px;
+}
+#photo{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:14px;
+}
+.hit{
+  position:absolute;
+  color:#ff3333;
+  font-size:28px;
+  font-weight:bold;
+  animation:pop 0.5s;
+  pointer-events:none;
+}
+@keyframes pop{
+  0%{opacity:0;transform:scale(0.3);}
+  100%{opacity:1;transform:scale(1.2);}
+}
+.shake{
+  animation:shake 0.2s;
+}
+@keyframes shake{
+  0%{transform:translate(0,0);}
+  25%{transform:translate(10px,5px);}
+  50%{transform:translate(-10px,-5px);}
+  75%{transform:translate(8px,-4px);}
+  100%{transform:translate(0,0);}
+}
+
+/* HEART */
+#heart{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.95);
+  display:none;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  color:white;
+  text-align:center;
+}
+#heartShape{
+  font-size:140px;
+  animation:pulse 1s infinite;
+}
+@keyframes pulse{
+  0%{transform:scale(1);}
+  50%{transform:scale(1.12);}
+  100%{transform:scale(1);}
+}
+#names{font-size:28px;}
+#msg{font-size:22px;}
+#sorryBtn{
+  margin-top:18px;
+  padding:12px 22px;
+  font-size:18px;
+  border:none;
+  border-radius:999px;
+  background:#ff4d6d;
+  color:white;
+  cursor:pointer;
+}
+#afterSorry{
+  margin-top:14px;
+  font-size:20px;
+  display:none;
+}
+</style>
+</head>
+<body>
+
+<div id="ui">
+  <div id="combo">COMBO: 0</div>
+  <div id="hp"><div id="hpInner"></div></div>
+</div>
+
+<div id="game">
+  <img src="foto.jpg" id="photo">
+</div>
+
+<div id="heart">
+  <div id="heartShape">❤️</div>
+  <div id="names">Nisa 💖 Ömer</div>
+  <div id="msg">Sinirini attın mı balım?</div>
+  <button id="sorryBtn">Özür dilerim</button>
+  <div id="afterSorry">Seni çok seviyorum 🥹💖</div>
+</div>
+
+<audio id="music" src="music.mp3" loop></audio>
+
+<script>
+const game = document.getElementById("game");
+const comboText = document.getElementById("combo");
+const hpInner = document.getElementById("hpInner");
+const heart = document.getElementById("heart");
+const music = document.getElementById("music");
+const sorryBtn = document.getElementById("sorryBtn");
+const afterSorry = document.getElementById("afterSorry");
+
+const MAX_HP = 100;
+const DAMAGE = 5;
+
+let hp = MAX_HP;
+let combo = 0;
+let musicStarted = false;
+
+const texts = ["AABOO 😵","SEVİYOM SENİ KIZ","NOLUR DURR 😭","YAPMAAA 😭"];
+
+function hit(x,y){
+  if(hp <= 0) return;
+
+  combo++;
+  hp -= DAMAGE;
+
+  comboText.innerText = "COMBO: " + combo;
+  hpInner.style.width = Math.max(hp / MAX_HP * 100, 0) + "%";
+
+  const t = document.createElement("div");
+  t.className = "hit";
+  t.innerText = texts[Math.floor(Math.random()*texts.length)];
+  t.style.left = x + "px";
+  t.style.top = y + "px";
+  game.appendChild(t);
+
+  game.classList.add("shake");
+  document.body.style.background = "rgb(150,0,0)";
+
+  setTimeout(()=>{
+    game.classList.remove("shake");
+    document.body.style.background = "#000";
+    t.remove();
+  },200);
+
+  if(hp <= 0){
+    setTimeout(()=>{
+      heart.style.display = "flex";
+      if(!musicStarted){
+        music.play().catch(()=>{});
+        musicStarted = true;
+      }
+    },400);
+  }
+}
+
+game.addEventListener("click", e=>{
+  const r = game.getBoundingClientRect();
+  hit(e.clientX - r.left, e.clientY - r.top);
+});
+
+game.addEventListener("touchstart", e=>{
+  const r = game.getBoundingClientRect();
+  const t = e.touches[0];
+  hit(t.clientX - r.left, t.clientY - r.top);
+});
+
+sorryBtn.addEventListener("click", ()=>{
+  afterSorry.style.display = "block";
+});
+</script>
+
+</body>
+</html>
